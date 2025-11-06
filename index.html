@@ -3,38 +3,332 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>カードマッチングゲーム</title>
+    <title>究極のカードマッチングゲーム</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <h1>カードマッチングゲーム</h1>
-        <div class="game-info">
-            <div class="info-item">
-                <span class="label">移動回数:</span>
-                <span id="moves">0</span>
-            </div>
-            <div class="info-item">
-                <span class="label">マッチ数:</span>
-                <span id="matches">0 / 8</span>
-            </div>
-            <div class="info-item">
-                <span class="label">時間:</span>
-                <span id="timer">0:00</span>
-            </div>
-        </div>
-        <div id="game-board" class="game-board"></div>
-        <button id="restart-btn" class="restart-btn">リスタート</button>
-        <div id="victory-modal" class="modal">
-            <div class="modal-content">
-                <h2>おめでとうございます！</h2>
-                <p>ゲームクリア！</p>
-                <p>移動回数: <span id="final-moves"></span></p>
-                <p>時間: <span id="final-time"></span></p>
-                <button id="play-again-btn" class="play-again-btn">もう一度プレイ</button>
+    <!-- メインメニュー -->
+    <div id="main-menu" class="screen">
+        <div class="menu-container">
+            <h1 class="game-title">🎮 究極のカードマッチングゲーム 🎮</h1>
+            <div class="menu-buttons">
+                <button class="menu-btn" data-mode="classic">🎯 クラシックモード</button>
+                <button class="menu-btn" data-mode="challenge">⚡ チャレンジモード</button>
+                <button class="menu-btn" data-mode="story">📖 ストーリーモード</button>
+                <button class="menu-btn" data-mode="multiplayer">👥 マルチプレイヤー</button>
+                <button class="menu-btn" id="achievements-btn">🏆 アチーブメント</button>
+                <button class="menu-btn" id="leaderboard-btn">📊 リーダーボード</button>
+                <button class="menu-btn" id="stats-btn">📈 統計</button>
+                <button class="menu-btn" id="settings-btn">⚙️ 設定</button>
             </div>
         </div>
     </div>
+
+    <!-- 難易度選択画面 -->
+    <div id="difficulty-screen" class="screen hidden">
+        <div class="menu-container">
+            <h2>難易度を選択</h2>
+            <div class="difficulty-buttons">
+                <button class="difficulty-btn" data-difficulty="easy">
+                    <span class="difficulty-label">イージー</span>
+                    <span class="difficulty-desc">4×4 グリッド</span>
+                </button>
+                <button class="difficulty-btn" data-difficulty="normal">
+                    <span class="difficulty-label">ノーマル</span>
+                    <span class="difficulty-desc">6×6 グリッド</span>
+                </button>
+                <button class="difficulty-btn" data-difficulty="hard">
+                    <span class="difficulty-label">ハード</span>
+                    <span class="difficulty-desc">8×8 グリッド</span>
+                </button>
+                <button class="difficulty-btn" data-difficulty="expert">
+                    <span class="difficulty-label">エキスパート</span>
+                    <span class="difficulty-desc">10×10 グリッド</span>
+                </button>
+            </div>
+            <button class="back-btn">← 戻る</button>
+        </div>
+    </div>
+
+    <!-- ゲーム画面 -->
+    <div id="game-screen" class="screen hidden">
+        <div class="game-container">
+            <!-- ヘッダー -->
+            <div class="game-header">
+                <button id="pause-btn" class="icon-btn">⏸️</button>
+                <h2 id="mode-title">クラシックモード</h2>
+                <button id="menu-btn" class="icon-btn">📋</button>
+            </div>
+
+            <!-- ゲーム情報 -->
+            <div class="game-info">
+                <div class="info-item">
+                    <span class="label">スコア</span>
+                    <span id="score" class="value">0</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">移動回数</span>
+                    <span id="moves" class="value">0</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">時間</span>
+                    <span id="timer" class="value">0:00</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">マッチ</span>
+                    <span id="matches" class="value">0 / 8</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">コンボ</span>
+                    <span id="combo" class="value">×1</span>
+                </div>
+            </div>
+
+            <!-- プレイヤー情報 (マルチプレイヤー用) -->
+            <div id="players-info" class="players-info hidden">
+                <div class="player-card active" id="player1-card">
+                    <span class="player-name">プレイヤー 1</span>
+                    <span class="player-score">0点</span>
+                </div>
+                <div class="player-card" id="player2-card">
+                    <span class="player-name">プレイヤー 2</span>
+                    <span class="player-score">0点</span>
+                </div>
+            </div>
+
+            <!-- パワーアップ -->
+            <div class="powerups">
+                <button class="powerup-btn" id="hint-btn" data-powerup="hint">
+                    <span class="powerup-icon">💡</span>
+                    <span class="powerup-name">ヒント</span>
+                    <span class="powerup-count">3</span>
+                </button>
+                <button class="powerup-btn" id="freeze-btn" data-powerup="freeze">
+                    <span class="powerup-icon">❄️</span>
+                    <span class="powerup-name">時間停止</span>
+                    <span class="powerup-count">2</span>
+                </button>
+                <button class="powerup-btn" id="peek-btn" data-powerup="peek">
+                    <span class="powerup-icon">👁️</span>
+                    <span class="powerup-name">全表示</span>
+                    <span class="powerup-count">1</span>
+                </button>
+                <button class="powerup-btn" id="shuffle-btn" data-powerup="shuffle">
+                    <span class="powerup-icon">🔀</span>
+                    <span class="powerup-name">シャッフル</span>
+                    <span class="powerup-count">2</span>
+                </button>
+            </div>
+
+            <!-- ゲームボード -->
+            <div id="game-board" class="game-board"></div>
+
+            <!-- コンボ通知 -->
+            <div id="combo-notification" class="combo-notification hidden"></div>
+
+            <!-- ボタン -->
+            <div class="game-buttons">
+                <button id="restart-btn" class="game-btn">🔄 リスタート</button>
+                <button id="quit-btn" class="game-btn">🚪 終了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ストーリーモード画面 -->
+    <div id="story-screen" class="screen hidden">
+        <div class="menu-container">
+            <h2>ストーリーモード</h2>
+            <div class="story-levels" id="story-levels"></div>
+            <button class="back-btn">← 戻る</button>
+        </div>
+    </div>
+
+    <!-- チャレンジ選択画面 -->
+    <div id="challenge-screen" class="screen hidden">
+        <div class="menu-container">
+            <h2>チャレンジモード</h2>
+            <div class="challenge-buttons">
+                <button class="challenge-btn" data-challenge="time-attack">
+                    <span class="challenge-label">⏱️ タイムアタック</span>
+                    <span class="challenge-desc">60秒以内にクリア</span>
+                </button>
+                <button class="challenge-btn" data-challenge="move-limit">
+                    <span class="challenge-label">🎯 ムーブリミット</span>
+                    <span class="challenge-desc">最小限の移動でクリア</span>
+                </button>
+                <button class="challenge-btn" data-challenge="memory-master">
+                    <span class="challenge-label">🧠 記憶の達人</span>
+                    <span class="challenge-desc">3秒だけカードを見る</span>
+                </button>
+                <button class="challenge-btn" data-challenge="perfect-run">
+                    <span class="challenge-label">⭐ パーフェクトラン</span>
+                    <span class="challenge-desc">ミスなしでクリア</span>
+                </button>
+            </div>
+            <button class="back-btn">← 戻る</button>
+        </div>
+    </div>
+
+    <!-- マルチプレイヤー設定 -->
+    <div id="multiplayer-screen" class="screen hidden">
+        <div class="menu-container">
+            <h2>マルチプレイヤー設定</h2>
+            <div class="multiplayer-setup">
+                <div class="setting-group">
+                    <label>プレイヤー数:</label>
+                    <select id="player-count">
+                        <option value="2">2人</option>
+                        <option value="3">3人</option>
+                        <option value="4">4人</option>
+                    </select>
+                </div>
+                <div id="player-names"></div>
+                <button class="menu-btn" id="start-multiplayer-btn">ゲーム開始</button>
+            </div>
+            <button class="back-btn">← 戻る</button>
+        </div>
+    </div>
+
+    <!-- 設定画面 -->
+    <div id="settings-screen" class="screen hidden">
+        <div class="menu-container">
+            <h2>設定</h2>
+            <div class="settings-panel">
+                <div class="setting-group">
+                    <label>テーマ:</label>
+                    <select id="theme-select">
+                        <option value="classic">クラシック</option>
+                        <option value="dark">ダーク</option>
+                        <option value="neon">ネオン</option>
+                        <option value="nature">自然</option>
+                        <option value="ocean">オーシャン</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>カードセット:</label>
+                    <select id="cardset-select">
+                        <option value="emoji">絵文字</option>
+                        <option value="animals">動物</option>
+                        <option value="food">食べ物</option>
+                        <option value="sports">スポーツ</option>
+                        <option value="music">音楽</option>
+                        <option value="nature">自然</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="sound-toggle" checked>
+                        サウンドエフェクト
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="music-toggle" checked>
+                        BGM
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="particles-toggle" checked>
+                        パーティクルエフェクト
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="animations-toggle" checked>
+                        アニメーション
+                    </label>
+                </div>
+                <button class="menu-btn" id="reset-data-btn">データをリセット</button>
+            </div>
+            <button class="back-btn">← 戻る</button>
+        </div>
+    </div>
+
+    <!-- アチーブメント画面 -->
+    <div id="achievements-screen" class="screen hidden">
+        <div class="menu-container">
+            <h2>アチーブメント</h2>
+            <div class="achievements-grid" id="achievements-grid"></div>
+            <button class="back-btn">← 戻る</button>
+        </div>
+    </div>
+
+    <!-- リーダーボード画面 -->
+    <div id="leaderboard-screen" class="screen hidden">
+        <div class="menu-container">
+            <h2>リーダーボード</h2>
+            <div class="leaderboard-tabs">
+                <button class="tab-btn active" data-tab="easy">イージー</button>
+                <button class="tab-btn" data-tab="normal">ノーマル</button>
+                <button class="tab-btn" data-tab="hard">ハード</button>
+                <button class="tab-btn" data-tab="expert">エキスパート</button>
+            </div>
+            <div class="leaderboard-content" id="leaderboard-content"></div>
+            <button class="back-btn">← 戻る</button>
+        </div>
+    </div>
+
+    <!-- 統計画面 -->
+    <div id="stats-screen" class="screen hidden">
+        <div class="menu-container">
+            <h2>統計</h2>
+            <div class="stats-grid" id="stats-grid"></div>
+            <button class="back-btn">← 戻る</button>
+        </div>
+    </div>
+
+    <!-- 勝利モーダル -->
+    <div id="victory-modal" class="modal">
+        <div class="modal-content">
+            <h2>🎉 おめでとうございます！ 🎉</h2>
+            <div class="victory-stats">
+                <div class="stat-row">
+                    <span class="stat-label">スコア:</span>
+                    <span id="final-score" class="stat-value">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">移動回数:</span>
+                    <span id="final-moves" class="stat-value">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">時間:</span>
+                    <span id="final-time" class="stat-value">0:00</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">最大コンボ:</span>
+                    <span id="final-combo" class="stat-value">×1</span>
+                </div>
+            </div>
+            <div id="new-achievements" class="new-achievements hidden">
+                <h3>🏆 新しいアチーブメント！</h3>
+                <div id="new-achievements-list"></div>
+            </div>
+            <div id="high-score-notification" class="high-score-notification hidden">
+                <p>🌟 新記録達成！ 🌟</p>
+            </div>
+            <div class="modal-buttons">
+                <button id="play-again-btn" class="modal-btn">もう一度プレイ</button>
+                <button id="return-menu-btn" class="modal-btn">メニューへ戻る</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ポーズモーダル -->
+    <div id="pause-modal" class="modal">
+        <div class="modal-content">
+            <h2>⏸️ 一時停止</h2>
+            <div class="modal-buttons">
+                <button id="resume-btn" class="modal-btn">▶️ 再開</button>
+                <button id="pause-restart-btn" class="modal-btn">🔄 リスタート</button>
+                <button id="pause-quit-btn" class="modal-btn">🚪 メニューへ戻る</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- パーティクルコンテナ -->
+    <div id="particles-container"></div>
+
     <script src="script.js"></script>
 </body>
 </html>
