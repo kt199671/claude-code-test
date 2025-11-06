@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カードマッチングゲーム</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>カードマッチングゲーム</h1>
+        <div class="game-info">
+            <div class="info-item">
+                <span class="label">移動回数:</span>
+                <span id="moves">0</span>
+            </div>
+            <div class="info-item">
+                <span class="label">マッチ数:</span>
+                <span id="matches">0 / 8</span>
+            </div>
+            <div class="info-item">
+                <span class="label">時間:</span>
+                <span id="timer">0:00</span>
+            </div>
+        </div>
+        <div id="game-board" class="game-board"></div>
+        <button id="restart-btn" class="restart-btn">リスタート</button>
+        <div id="victory-modal" class="modal">
+            <div class="modal-content">
+                <h2>おめでとうございます！</h2>
+                <p>ゲームクリア！</p>
+                <p>移動回数: <span id="final-moves"></span></p>
+                <p>時間: <span id="final-time"></span></p>
+                <button id="play-again-btn" class="play-again-btn">もう一度プレイ</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
